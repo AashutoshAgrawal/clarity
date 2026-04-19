@@ -200,6 +200,43 @@ Dependency ordering under a velocity cap is a graph problem with a correct solut
 
 ## Local Setup
 
+### Option A — One-command demo via Docker (recommended)
+
+The repo ships with a `Dockerfile` and `docker-compose.yml` that start Postgres, Redis, the Next.js app, and the background sync worker. Mocks are enabled out of the box, so you can click through the whole product without any API keys.
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:3000.
+
+What runs:
+- `postgres` + `redis` (pinned alpine images, healthchecked)
+- `migrate` (one-shot `prisma db push`, applies the schema then exits)
+- `web` (Next.js on `:3000`)
+- `worker` (BullMQ consumer for metric sync)
+
+Env is read from `.env.docker` (tracked; safe placeholder values). To plug in real keys without editing the tracked file:
+
+```bash
+cp .env.docker .env.docker.local
+# edit .env.docker.local — add OPENAI_API_KEY / ANTHROPIC_API_KEY / JIRA_* etc.
+# then point compose at it:
+docker compose --env-file .env.docker.local up --build
+```
+
+Flip `CLARITY_USE_MOCKS=false` to drive real integrations. Auth is auto-bypassed while `CLARITY_USE_MOCKS=true` or `GITHUB_CLIENT_ID` is empty (see `middleware.ts`), so you don't need to register a GitHub OAuth app for the demo.
+
+Useful commands:
+```bash
+docker compose logs -f web           # follow app logs
+docker compose logs -f worker        # follow worker logs
+docker compose down                  # stop
+docker compose down -v               # stop AND wipe the postgres volume
+```
+
+### Option B — Run directly on your machine
+
 ### Prerequisites
 - Node.js 18+
 - PostgreSQL
