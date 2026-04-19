@@ -37,7 +37,7 @@ export default function LoginPage() {
 
           <Button
             variant="outline"
-            onClick={() => router.push("/")}
+            onClick={() => router.push("/projects")}
             className="w-full"
           >
             <Zap className="h-4 w-4" /> Continue in Demo Mode

@@ -25,7 +25,7 @@ export default function ProjectsPage() {
   });
 
   useEffect(() => {
-    if (!isLoading && data?.projects.length === 1) {
+    if (!isLoading && data?.projects && data?.projects?.length === 1) {
       router.replace(`/projects/${data.projects[0].id}/overview`);
     }
   }, [isLoading, data, router]);
@@ -72,7 +72,7 @@ export default function ProjectsPage() {
                 </Link>
               </div>
 
-              {projects.length === 0 ? (
+              {projects && projects?.length === 0 ? (
                 <Card className="border-dashed">
                   <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
